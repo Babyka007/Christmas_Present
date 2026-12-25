@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071d19">
+<title>A Little Christmas Surprise 🎄</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 15px;overflow-x:hidden;color:#fff8e9;font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 10%,#1b5542 0%,#0b3028 44%,#061713 100%)}
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.flake{position:absolute;top:-15px;color:#fff;opacity:.72;text-shadow:0 0 8px #fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(22px)}}
+.card{position:relative;width:min(100%,560px);padding:34px 25px 30px;text-align:center;border:1px solid #e5c77975;border-radius:26px;background:linear-gradient(145deg,#10372fee,#09241ff5);box-shadow:0 20px 70px #0008,inset 0 0 35px #e9c56b0d}
+.eyebrow{color:#e9cf8b;letter-spacing:.22em;text-transform:uppercase;font:11px Arial,sans-serif}
+.tree{font-size:76px;line-height:1.25;margin:12px 0 4px;filter:drop-shadow(0 0 14px #f6d77b66)}
+h1{margin:6px 0 12px;font-size:clamp(36px,9vw,54px);font-weight:normal;color:#f7df9d}
+.intro{margin:0 auto 25px;max-width:420px;color:#e8e4d7;font:15px/1.7 Arial,sans-serif}
+button{border:0;border-radius:999px;padding:14px 23px;background:linear-gradient(135deg,#f2d58e,#c99b45);color:#193329;font:bold 14px Arial,sans-serif;cursor:pointer;box-shadow:0 7px 22px #0004}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+.footer{margin:24px 0 0;color:#c8d7cb;font:12px/1.6 Arial,sans-serif}
+.footer span{color:#e9cf8b}
+.modal{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:20px;background:#020c0ad9;backdrop-filter:blur(5px)}
+.modal.show{display:grid}
+.popup{width:min(100%,460px);position:relative;text-align:center;padding:30px 22px 25px;border:1px solid #e5c779a0;border-radius:24px;background:linear-gradient(145deg,#164638,#09251f);box-shadow:0 20px 80px #0009;animation:appear .3s ease}
+@keyframes appear{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.gift{font-size:42px}
+.popup h2{color:#f7df9d;font-weight:normal;font-size:29px;margin:10px 0 16px}
+#message{font-size:21px;line-height:1.6;color:#fff4dc;min-height:110px;display:grid;place-items:center;padding:8px 3px 20px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.secondary{background:transparent;border:1px solid #e5c779;color:#f7df9d;box-shadow:none}
+.small{font:11px/1.5 Arial,sans-serif;color:#c6d7cb;margin:18px 0 0}
+@media(max-width:420px){.card{padding:28px 18px 24px}.popup{padding:26px 18px 22px}#message{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main class="card">
+  <div class="eyebrow">A little note, just for you</div>
+  <div class="tree" aria-hidden="true">🎄</div>
+  <h1>Merry Christmas!</h1>
+  <p class="intro">May this season bring warmth to your heart, peace to your mind, and little reasons to smile every day.</p>
+  <button id="open">🎁 Open your Christmas surprise</button>
+  <p class="footer">A little surprise is waiting for you.<br><span>With warm Christmas wishes ❤️</span></p>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+  <section class="popup">
+    <div class="gift">💌</div>
+    <h2 id="popupTitle">A message for you</h2>
+    <div id="message" aria-live="polite"></div>
+    <div class="actions">
+      <button class="secondary" id="close">Close</button>
+    </div>
+    <p class="small">Your Christmas thought is saved on this browser, so it stays the same when you return.</p>
+  </section>
+</div>
+<script>
+const thoughts = [
+ "You are a gift to this world in your own quiet, irreplaceable way. Never forget that. ❤️",
+ "May you find the courage to begin again, the patience to grow, and the strength to keep believing in yourself.",
+ "Some of the most beautiful things in life are not things at all — they are kind hearts, shared laughter, and people who make us feel at home.",
+ "Even when life feels uncertain, remember: you do not need to have everything figured out to take one beautiful step forward.",
+ "I hope you receive the same kindness you so freely give to others. You deserve gentleness, too. 🤍",
+ "Your journey does not have to look like anyone else's. Keep growing at your own pace; your story is worth celebrating.",
+ "May your home be filled with laughter, your heart with gratitude, and your days with people who make life feel lighter.",
+ "A small act of love can change someone's whole day. Keep being the reason the world feels a little warmer.",
+ "May the dreams you carry quietly find their way into reality, one brave and hopeful day at a time.",
+ "You have made it through every difficult day so far. Give yourself credit, and keep a little hope close.",
+ "May this Christmas remind you that you matter, you are appreciated, and there is always room for a fresh beginning.",
+ "Be proud of the quiet progress no one else sees. Every small step counts, and your future is still full of possibility."
+];
+const storageKey = "christmas_surprise_message_v1";
+function getMessage(){
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved !== null) {
+      const index = Number(saved);
+      if (Number.isInteger(index) && index >= 0 && index < thoughts.length) return thoughts[index];
+    }
+    const index = Math.floor(Math.random() * thoughts.length);
+    localStorage.setItem(storageKey, String(index));
+    return thoughts[index];
+  } catch(e) {
+    return thoughts[Math.floor(Math.random() * thoughts.length)];
+  }
+}
+const modal = document.getElementById("modal");
+document.getElementById("open").addEventListener("click", () => {
+  document.getElementById("message").textContent = getMessage();
+  modal.classList.add("show");
+  document.getElementById("close").focus();
+});
+document.getElementById("close").addEventListener("click", () => {
+  modal.classList.remove("show");
+  document.getElementById("open").focus();
+});
+modal.addEventListener("click", e => { if(e.target === modal) modal.classList.remove("show"); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") modal.classList.remove("show"); });
+const snow = document.getElementById("snow");
+for(let i=0;i<36;i++){
+ const f=document.createElement("span");f.className="flake";f.textContent="❄";
+ f.style.left=Math.random()*100+"%";f.style.fontSize=(8+Math.random()*12)+"px";
+ f.style.animationDuration=(7+Math.random()*11)+"s";f.style.animationDelay=(-Math.random()*15)+"s";snow.appendChild(f);
+}
+</script>
+</body>
+</html>
